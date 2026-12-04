@@ -139,7 +139,12 @@ The first implementation uses `core:net` for TCP and `core:crypto/tls` for TLS. 
 - A timeout of 30 seconds per request.
 - A response size limit of 4 MiB.
 
-If `core:crypto/tls` cannot connect to `api2.cursor.sh`, the fallback is `vendor:curl` (libcurl) behind the same procedure.
+Gate D1, answered 2026-12-04 with Odin `dev-2026-12`: `core:crypto/tls` connects to `api2.cursor.sh` (TLS 1.3, `TLS_AES_128_GCM_SHA256`) and verifies the certificate. A wrong root fails with `Unknown_Ca`. A wrong host name fails with `Bad_Certificate`. `vendor:curl` is no longer planned. `just tls-check` repeats the test.
+
+Limits of `core:crypto/tls` that apply here:
+
+- TLS 1.3 only. A server that drops to TLS 1.2 fails with `Unexpected_Message`.
+- The socket must be blocking. This fits section 4.10.
 
 ### 4.4 Backend API
 
@@ -455,7 +460,7 @@ When a session that is not visible gets a new message, the client increments its
 | Language | Odin |
 | Odin version | `dev-2026-12` or later. `core:crypto/tls` verifies server certificates since 2026-11-28. nixpkgs has `dev-2026-11a`, so the Nix build needs an override. |
 | Odin packages | `core:net`, `core:crypto/tls`, `core:crypto/aes` (ECB only, CBC done by hand), `core:crypto/pbkdf2`, `core:encoding/json`, `core:encoding/base64`, `core:encoding/uuid`, `core:sys/posix` |
-| C libraries | None. Fallback: `vendor:curl` for HTTPS only. |
+| C libraries | None. Gate D1 passed, so the `vendor:curl` fallback is not needed (section 4.3). |
 | Platform | Linux (NixOS), terminal foot |
 | Packaging | A Nix derivation, added through Home Manager in `/etc/nixos/home/` |
 
@@ -494,7 +499,7 @@ Decision criteria, in priority order: dependencies, the Claude Code features tha
 | The private Grok Bot API changes | The agent stops working | Watch the gbot and bridge changelogs. Keep API calls in one file. |
 | Terms of service: a GitHub issue reports that Cursor's terms (section 1.5) forbid reverse engineering. I did not read the terms. | Account action | Personal use only. No distribution. |
 | A token refresh signs out the desktop app | I must log in again | Token selection rule 2 (section 4.2). Test in phase 3. |
-| `core:crypto/tls` is new | Handshake or certificate errors | Fallback to `vendor:curl` behind `http_post`. |
+| `core:crypto/tls` is new, and supports TLS 1.3 only | Handshake or certificate errors after an Odin or server change | Gate D1 passed (section 4.3). Run `just tls-check` after each Odin bump. Fallback: `vendor:curl` behind `http_post`. |
 | Unknown rate limits | HTTP 429 or a blocked account | Poll slowly outside turns. Back off on 429. |
 | The turn heuristic ends a turn too early | Late replies | Section 4.8 shows them anyway. |
 | Anthropic policy on subscription login in third-party products | Option A or B is not allowed for distribution | Personal use only. |
