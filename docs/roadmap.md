@@ -71,6 +71,8 @@ Some phases end with a decision. The roadmap after the gate depends on the answe
 
 **Exit test.** `tlsget` prints an HTTP status line from `api2.cursor.sh`, with certificate verification on. Gate D1 is answered.
 
+**Result, 2026-12-04.** Done. D1: yes, pure Odin HTTPS. `just tls-check` prints `HTTP/1.1 200 OK`. A wrong root and a wrong host name are both rejected. See spec 4.3.
+
 ### Phase 1. Credentials (S)
 
 **Goal.** Read and decrypt the desktop app's login (spec 4.2).
